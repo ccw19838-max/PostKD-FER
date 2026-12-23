@@ -1,0 +1,12 @@
+{
+  "samples": 3137,
+  "correct": 2083,
+  "accuracy": 66.40102008288173,
+  "mean_class_accuracy": 66.61011799414686,
+  "macro_f1": 56.37803503592098,
+  "teacher_checkpoints": 1,
+  "training_seed_std": null,
+  "training_performed": false,
+  "target_domain_adaptation": false,
+  "status": "completed"
+}

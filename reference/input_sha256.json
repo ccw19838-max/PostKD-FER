@@ -1,0 +1,9 @@
+{
+  "assets/starnet_s1.in1k/model.safetensors": "314e10df155cf83fc10ba60a936139c99dd21398a3ac44ab9d80933c402aaccd",
+  "third_party/POSTER_V2/checkpoint/raf-db-model_best.pth": "d9bf1d0d88238966ce0d1a289a2bb5f927ec2fe635ef1ec4396c323028924701",
+  "third_party/POSTER_V2/models/ir50.pth": "62fcfa833776648f818b15fac4f5b760d76847316097e8e046f77ac445defb75",
+  "third_party/POSTER_V2/models/pretrain/mobilefacenet_model_best.pth.tar": "b994af026bfddbafc507a6f1c8737a9896bab20ed2b0cfb6ae90b81736970313",
+  "data/FERPlus/fer2013.csv": "3b8d9617d1017f34733c8f2474d7784c563ce86c40a86ac12c2d37cc968f871b",
+  "data/FERPlus/fer2013new.csv": "9206e20d62f56475939f516847d61753e4860caeac9718b560129541b776fc2c",
+  "data/RAF-DB/EmoLabel/list_patition_label.txt": "f80281d55f79898e478f46084ed7632737108286fb55a229709197bfe80ac45e"
+}

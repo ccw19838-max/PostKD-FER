@@ -1,0 +1,80 @@
+{
+  "schema": "postkd.rafdb-experiments.v1",
+  "description": "Prespecified RAF-DB-only comparisons. No result is assumed. Formal budgets and validation selection are identical across arms.",
+  "seeds": [42, 2026, 3407],
+  "suites": {
+    "core": ["gap_ce", "gap_kd"],
+    "ablation": ["gap_ce", "gap_kd", "msc_final_kd", "msc_full_kd"]
+  },
+  "common": {
+    "dataset": "rafdb",
+    "model_size": "timm_starnet_s1",
+    "pretrained_backbone": "imagenet",
+    "freeze_backbone_epochs": 1,
+    "backbone_lr_multiplier": 0.5,
+    "num_classes": 7,
+    "dropout": 0.3,
+    "mrffi_mode": "none",
+    "batch_size": 64,
+    "gradient_accumulation_steps": 2,
+    "epochs": 180,
+    "warmup_epochs": 5,
+    "patience": 181,
+    "num_workers": 4,
+    "optimizer": "adamw",
+    "lr": 0.0003,
+    "max_lr": 0.0003,
+    "lr_scheduler": "cosine",
+    "weight_decay": 0.001,
+    "label_smoothing": 0.05,
+    "grad_clip": 1.0,
+    "val_ratio": 0.15,
+    "split_seed": 42,
+    "temperature": 4.0,
+    "aux_loss_weight": 0.0,
+    "use_mixup": true,
+    "mixup_alpha": 0.2,
+    "mixup_prob": 0.25,
+    "use_cutmix": true,
+    "cutmix_alpha": 1.0,
+    "cutmix_prob": 0.25,
+    "use_randaugment": false,
+    "randaugment_n": 2,
+    "randaugment_m": 9,
+    "selection_metric": "accuracy",
+    "selection_accuracy_floor": 0.0,
+    "cuda_memory_fraction": 0.75,
+    "no_ds_attention": true,
+    "teacher_mode": "poster",
+    "teacher_min_accuracy": 85.0,
+    "logit_kd_mode": "standard"
+  },
+  "recipes": {
+    "gap_ce": {
+      "description": "Supervised GAP control: CE only; same pretrained backbone and training budget as GAP KD.",
+      "overrides": {"teacher_mode": "none", "teacher_min_accuracy": 0.0, "use_msc": false, "hard_label_weight": 1.0, "logit_kd_weight": 0.0, "branch_kd_weight": 0.0}
+    },
+    "gap_kd": {
+      "description": "GAP student: 0.4 CE + 0.6 final-output KL at temperature 4.",
+      "overrides": {"use_msc": false, "hard_label_weight": 0.4, "logit_kd_weight": 0.6, "branch_kd_weight": 0.0}
+    },
+    "msc_final_kd": {
+      "description": "MSC architecture with final-output supervision only: 0.4 CE + 0.6 final KL. No branch KL or auxiliary CE.",
+      "overrides": {"use_msc": true, "hard_label_weight": 0.4, "logit_kd_weight": 0.6, "branch_kd_weight": 0.0}
+    },
+    "msc_full_kd": {
+      "description": "Same MSC architecture: redistribute 0.1 of total KD weight from final KL to mean branch KL (0.4 CE + 0.5 final KL + 0.1 branch KL); no auxiliary CE. This isolates supervision allocation, not auxiliary CE.",
+      "overrides": {"use_msc": true, "hard_label_weight": 0.4, "logit_kd_weight": 0.5, "branch_kd_weight": 0.1}
+    },
+    "gap_dkd": {
+      "description": "Optional GAP DKD comparator with alpha=1, beta=1, T=4 and the same 0.4/0.6 CE/KD weights. Its hyperparameters are prespecified, not tuned on test data.",
+      "overrides": {"use_msc": false, "hard_label_weight": 0.4, "logit_kd_weight": 0.6, "branch_kd_weight": 0.0, "logit_kd_mode": "dkd", "dkd_alpha": 1.0, "dkd_beta": 1.0}
+    }
+  },
+  "comparisons": [
+    {"target": "gap_kd", "baseline": "gap_ce", "purpose": "final-output knowledge distillation"},
+    {"target": "msc_final_kd", "baseline": "gap_kd", "purpose": "MSC architecture with unchanged final-output objective"},
+    {"target": "msc_full_kd", "baseline": "msc_final_kd", "purpose": "fixed total KD weight redistributed to branch supervision"},
+    {"target": "gap_dkd", "baseline": "gap_kd", "purpose": "optional DKD loss comparison"}
+  ]
+}

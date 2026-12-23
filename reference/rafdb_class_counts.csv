@@ -1,0 +1,8 @@
+class_index,class_name,student_train_count,test_count_per_seed
+0,Surprise,1096,329
+1,Fear,239,74
+2,Disgust,609,160
+3,Happiness,4056,1185
+4,Sadness,1685,478
+5,Anger,599,162
+6,Neutral,2145,680

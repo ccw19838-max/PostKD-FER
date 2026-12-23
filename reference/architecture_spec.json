@@ -1,0 +1,119 @@
+{
+  "schema": "postkd.figure-architecture.v1",
+  "kind": "method diagram specification derived from source and recorded configurations",
+  "input": {
+    "format": "RGB",
+    "shape_CHW": [
+      3,
+      224,
+      224
+    ]
+  },
+  "backbone": {
+    "name": "StarNet-S1",
+    "initialization": "ImageNet",
+    "frozen_epochs": 1,
+    "subsequent_epochs": "trainable",
+    "optional_attention_modules": "disabled in these 15 runs"
+  },
+  "teacher": {
+    "name": "POSTER++",
+    "implementation": "POSTER_V2, 7-class",
+    "training_mode": "eval, frozen, no_grad",
+    "inference_model": "student only",
+    "provenance_note": "Diagram does not establish teacher training data independence."
+  },
+  "gap_head": {
+    "input_CHW": [
+      192,
+      7,
+      7
+    ],
+    "operations": [
+      "Global average pooling",
+      "Dropout(p=0.3)",
+      "Linear(192,7)"
+    ],
+    "head_parameters": 1351,
+    "student_parameters": 2677135
+  },
+  "msc_head": {
+    "features_CHW": [
+      [
+        48,
+        28,
+        28
+      ],
+      [
+        96,
+        14,
+        14
+      ],
+      [
+        192,
+        7,
+        7
+      ]
+    ],
+    "projection_parameters": "independent for each scale",
+    "per_scale_projection": [
+      "Concat(GAP(F_i),GMP(F_i))",
+      "Linear(2*C_i,128)",
+      "LayerNorm(128)",
+      "GELU",
+      "Dropout(p=0.3)"
+    ],
+    "per_scale_output": "h_i, 128 dimensions",
+    "per_scale_classifier": "independent Linear(128,7) -> z_i",
+    "fusion_classifier": [
+      "Concat(h_1,h_2,h_3):384",
+      "Linear(384,128)",
+      "LayerNorm(128)",
+      "GELU",
+      "Dropout(p=0.3)",
+      "Linear(128,7) -> z_f"
+    ],
+    "output": "z=(1-sigmoid(b))*z_f+sigmoid(b)*sum_i(softmax(a)_i*z_i)",
+    "a": {
+      "type": "global trainable vector",
+      "dimensions": 3,
+      "initial_value": [
+        0,
+        0,
+        0
+      ]
+    },
+    "b": {
+      "type": "global trainable scalar",
+      "initial_value": 0
+    },
+    "input_dependent_gate": false,
+    "head_parameters": 140320,
+    "student_parameters": 2816104,
+    "msc_final_and_full_same_inference_architecture": true
+  },
+  "supervision": {
+    "temperature": 4.0,
+    "kd_direction": "KL(teacher distribution || student distribution)",
+    "temperature_factor": "T^2",
+    "final_loss_logits": "final combined z, not z_f",
+    "gap_ce": "1.0*CE",
+    "gap_kd": "0.4*CE+0.6*final_KL",
+    "gap_dkd": "0.4*CE+0.6*DKD (alternative distillation loss)",
+    "msc_final_kd": "0.4*CE+0.6*final_KL",
+    "msc_full_kd": "0.4*CE+0.5*final_KL+0.1*mean(branch_KL)",
+    "auxiliary_ce_weight": 0.0,
+    "teacher_student_input": "same augmented/mixed images",
+    "ce_target": "mixed labels when Mixup/CutMix is applied; otherwise original labels",
+    "backpropagation": "total loss to student only; no teacher gradients"
+  },
+  "class_order": [
+    "Surprise",
+    "Fear",
+    "Disgust",
+    "Happiness",
+    "Sadness",
+    "Anger",
+    "Neutral"
+  ]
+}
